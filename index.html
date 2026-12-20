@@ -55,8 +55,13 @@
   </div>
 
   <!-- Firebase SDK -->
+    <script>
+    window.onerror = function(msg, url, line) {
+      alert("কোড এরর: " + msg + " (লাইন: " + line + ")");
+    };
+    </script>
   <script type="module">
-    const urlBase = "https://gstatic.com" + "/firebasejs/10.8.0/";
+    const urlBase = "https://www.gstatic.com" + "/firebasejs/10.8.0/";
 const { initializeApp } = await import(urlBase + "firebase-app.js");
 const { getAuth, signInWithPopup, GoogleAuthProvider, onAuthStateChanged, signOut } = await import(urlBase + "firebase-auth.js");
 const { getFirestore, collection, addDoc, getDocs, deleteDoc, doc, orderBy, query, serverTimestamp } = await import(urlBase + "firebase-firestore.js");
