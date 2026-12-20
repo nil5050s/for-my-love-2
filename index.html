@@ -21,8 +21,8 @@
 
   <!-- ১. লগইন স্ক্রিন -->
   <div id="loginBox" class="box">
-    <h2>স্বাগতম! ❤️</h2>
-    <p>প্রবেশ করতে আপনার জিমেইল দিয়ে লগইন করুন:</p>
+    <h2>welcome! ❤️</h2>
+    <p>For open enter your gmail :</p>
     <button onclick="loginWithGoogle()">Google দিয়ে লগইন করুন</button>
   </div>
 
@@ -126,7 +126,7 @@ import { getFirestore, collection, addDoc, getDocs, deleteDoc, doc, orderBy, que
           const formData = new FormData();
           formData.append("file", file);
           formData.append("upload_preset", UPLOAD_PRESET);
-          const res = await fetch(`https://cloudinary.com{CLOUD_NAME}/auto/upload`, { method: "POST", body: formData });
+          const res = await fetch(`https://cloudinary.com/v1_1/${CLOUD_NAME}/auto/upload`, { method: "POST", body: formData });
           const data = await res.json();
           if (!data.secure_url) throw new Error("মিডিয়া আপলোড ব্যর্থ হয়েছে");
           mediaUrl = data.secure_url;
