@@ -56,9 +56,9 @@
 
   <!-- Firebase SDK -->
   <script type="module">
-    import { initializeApp } from "https://gstatic.com";
-    import { getAuth, signInWithRedirect, GoogleAuthProvider, onAuthStateChanged, signOut } from "https://gstatic.com";
-    import { getFirestore, collection, addDoc, getDocs, deleteDoc, doc, orderBy, query, serverTimestamp } from "https://gstatic.com";
+    import { initializeApp } from "https://gstatic.com";/firebasejs/10.8.0/firebase-app.js
+import { getAuth, signInWithPopup, GoogleAuthProvider, onAuthStateChanged, signOut } from "https://gstatic.com";/firebasejs/10.8.0/firebase-auth.js
+import { getFirestore, collection, addDoc, getDocs, deleteDoc, doc, orderBy, query, serverTimestamp } from "https://gstatic.com";/firebasejs/10.8.0/firebase-firestore.js
 
       const firebaseConfig = {
     apiKey: "AIzaSyAVXsQXBOTxX0L6vZL-frdN9SixmRa66mQ",
@@ -81,7 +81,7 @@
     const provider = new GoogleAuthProvider();
     let isAdmin = false;
 
-    window.loginWithGoogle = () => signInWithRedirect(auth, provider).catch(e => alert("লগইন সমস্যা: " + e.message));
+    window.loginWithGoogle = () => signInWithPopup(auth, provider).catch(e => alert("লগইন সমস্যা: " + e.message));
     window.logout = () => { localStorage.removeItem("verified_jaan"); signOut(auth); };
 
     onAuthStateChanged(auth, (user) => {
