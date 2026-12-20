@@ -56,9 +56,10 @@
 
   <!-- Firebase SDK -->
   <script type="module">
-    import { initializeApp } from "https://gstatic.com";/firebasejs/10.8.0/firebase-app.js
-import { getAuth, signInWithPopup, GoogleAuthProvider, onAuthStateChanged, signOut } from "https://gstatic.com";/firebasejs/10.8.0/firebase-auth.js
-import { getFirestore, collection, addDoc, getDocs, deleteDoc, doc, orderBy, query, serverTimestamp } from "https://gstatic.com";/firebasejs/10.8.0/firebase-firestore.js
+    const urlBase = "https://gstatic.com" + "/firebasejs/10.8.0/";
+const { initializeApp } = await import(urlBase + "firebase-app.js");
+const { getAuth, signInWithPopup, GoogleAuthProvider, onAuthStateChanged, signOut } = await import(urlBase + "firebase-auth.js");
+const { getFirestore, collection, addDoc, getDocs, deleteDoc, doc, orderBy, query, serverTimestamp } = await import(urlBase + "firebase-firestore.js");
 
       const firebaseConfig = {
     apiKey: "AIzaSyAVXsQXBOTxX0L6vZL-frdN9SixmRa66mQ",
