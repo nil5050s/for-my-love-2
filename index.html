@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>For My Love</title>
+  <style>
+    body { font-family: sans-serif; background: #f0f2f5; margin: 0; padding: 15px; }
+    .box { max-width: 500px; margin: 20px auto; background: #fff; padding: 20px; border-radius: 12px; box-shadow: 0 2px 12px rgba(0,0,0,0.1); }
+    button { background: #e91e63; color: #fff; border: none; padding: 12px 15px; border-radius: 6px; cursor: pointer; width: 100%; font-size: 16px; margin-top: 10px; font-weight: bold; }
+    button:disabled { background: #ccc; }
+    input, textarea { width: 100%; padding: 10px; margin-top: 10px; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; font-size: 15px; }
+    .hidden { display: none; }
+    .post { background: #fff; padding: 15px; border-radius: 10px; margin-top: 15px; box-shadow: 0 1px 6px rgba(0,0,0,0.1); border: 1px solid #eee; }
+    .post p { margin: 0 0 10px 0; font-size: 15px; line-height: 1.5; white-space: pre-wrap; }
+    .post img, .post video { width: 100%; border-radius: 8px; margin-top: 5px; }
+    .del-btn { background: #dc3545; width: auto; padding: 5px 10px; font-size: 12px; margin-top: 8px; }
+  </style>
+</head>
+<body>
+
+  <!-- ১. লগইন স্ক্রিন -->
+  <div id="loginBox" class="box">
+    <h2>স্বাগতম! ❤️</h2>
+    <p>প্রবেশ করতে আপনার জিমেইল দিয়ে লগইন করুন:</p>
+    <button onclick="loginWithGoogle()">Google দিয়ে লগইন করুন</button>
+  </div>
+
+  <!-- ২. সিকিউরিটি কোড স্ক্রিন -->
+  <div id="codeBox" class="box hidden">
+    <h2>সিকিউরিটি ভেরিফিকেশন 🔒</h2>
+    <p>অ্যাডমিনের দেওয়া গোপন কোডটি দিন:</p>
+    <input type="text" id="secretInput" placeholder="গোপন কোড লিখুন...">
+    <button onclick="verifyCode()">প্রবেশ করুন</button>
+    <button onclick="logout()" style="background:#6c757d; margin-top:8px;">অন্য জিমেইল দিয়ে লগইন</button>
+  </div>
+
+  <!-- ৩. মূল ওয়েবসাইট ও অ্যাডমিন প্যানেল -->
+  <div id="mainApp" class="box hidden">
+    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #eee; padding-bottom:10px;">
+      <h3 style="margin:0; color:#e91e63;">For My Love ❤️</h3>
+      <button onclick="logout()" style="width:auto; background:#6c757d; padding:6px 12px; margin:0; font-size:13px;">লগআউট</button>
+    </div>
+
+    <!-- শুধুমাত্র অ্যাডমিনের (flexipysco@gmail.com) জন্য আপলোড ফর্ম -->
+    <div id="adminPanel" class="hidden" style="background:#fff0f5; padding:15px; border-radius:8px; margin-top:15px; border:1px solid #f8bbd0;">
+      <h4 style="margin:0 0 8px 0; color:#c2185b;">নতুন পোস্ট যোগ করুন (Admin)</h4>
+      <textarea id="postText" rows="3" placeholder="মনের কথা বা ক্যাপশন লিখুন..."></textarea>
+      <input type="file" id="mediaFile" accept="image/*,video/*">
+      <button id="uploadBtn" onclick="uploadPost()">আপলোড করুন</button>
+    </div>
+
+    <!-- সব পোস্ট এখানে দেখাবে -->
+    <div id="postsContainer" style="margin-top:15px;">লোড হচ্ছে...</div>
+  </div>
+
+  <!-- Firebase SDK -->
+  <script type="module">
+    import { initializeApp } from "https://gstatic.com";
+    import { getAuth, signInWithPopup, GoogleAuthProvider, onAuthStateChanged, signOut } from "https://gstatic.com";
+    import { getFirestore, collection, addDoc, getDocs, deleteDoc, doc, orderBy, query, serverTimestamp } from "https://gstatic.com";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyD4U7U180w-eF3mX9p0q2r4s6t8u0v2w4x",
+      authDomain: "https://firebaseapp.com",
+      projectId: "for-my-love-5050",
+      storageBucket: "for-my-love-5050.firebasestorage.app",
+      messagingSenderId: "849201746352",
+      appId: "1:849201746352:web:a1b2c3d4e5f6g7h8i9j0"
+    };
+
+    const ADMIN_EMAIL = "flexipysco@gmail.com";
+    const SECRET_CODE = "Jaan5050";
+    const CLOUD_NAME = "cxuqvbbw";
+    const UPLOAD_PRESET = "For my Love";
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const provider = new GoogleAuthProvider();
+    let isAdmin = false;
+
+    window.loginWithGoogle = () => signInWithPopup(auth, provider).catch(e => alert("লগইন সমস্যা: " + e.message));
+    window.logout = () => { localStorage.removeItem("verified_jaan"); signOut(auth); };
+
+    onAuthStateChanged(auth, (user) => {
+      document.getElementById("loginBox").classList.add("hidden");
+      document.getElementById("codeBox").classList.add("hidden");
+      document.getElementById("mainApp").classList.add("hidden");
+
+      if (!user) {
+        document.getElementById("loginBox").classList.remove("hidden");
+      } else if (user.email.toLowerCase() === ADMIN_EMAIL.toLowerCase() || localStorage.getItem("verified_jaan") === "true") {
+        document.getElementById("mainApp").classList.remove("hidden");
+        if (user.email.toLowerCase() === ADMIN_EMAIL.toLowerCase()) {
+          isAdmin = true;
+          document.getElementById("adminPanel").classList.remove("hidden");
+        }
+        loadPosts();
+      } else {
+        document.getElementById("codeBox").classList.remove("hidden");
+      }
+    });
+
+    window.verifyCode = () => {
+      const code = document.getElementById("secretInput").value.trim();
+      if (code === SECRET_CODE) {
+        localStorage.setItem("verified_jaan", "true");
+        location.reload();
+      } else {
+        alert("ভুল কোড! সঠিক কোড দিন।");
+      }
+    };
+
+    window.uploadPost = async () => {
+      const text = document.getElementById("postText").value;
+      const file = document.getElementById("mediaFile").files[0];
+      const btn = document.getElementById("uploadBtn");
+      if (!text && !file) return alert("কিছু লিখুন অথবা ছবি/ভিডিও সিলেক্ট করুন!");
+
+      btn.innerText = "আপলোড হচ্ছে, অপেক্ষা করুন..."; btn.disabled = true;
+      try {
+        let mediaUrl = "", mediaType = "";
+        if (file) {
+          const formData = new FormData();
+          formData.append("file", file);
+          formData.append("upload_preset", UPLOAD_PRESET);
+          const res = await fetch(`https://cloudinary.com{CLOUD_NAME}/auto/upload`, { method: "POST", body: formData });
+          const data = await res.json();
+          if (!data.secure_url) throw new Error("মিডিয়া আপলোড ব্যর্থ হয়েছে");
+          mediaUrl = data.secure_url;
+          mediaType = data.resource_type;
+        }
+
+        await addDoc(collection(db, "posts"), { text, mediaUrl, mediaType, createdAt: serverTimestamp() });
+        document.getElementById("postText").value = "";
+        document.getElementById("mediaFile").value = "";
+        loadPosts();
+      } catch (err) {
+        alert("সমস্যা হয়েছে: " + err.message);
+      }
+      btn.innerText = "আপলোড করুন"; btn.disabled = false;
+    };
+
+    window.deletePost = async (id) => {
+      if (confirm("আপনি কি এই পোস্টটি ডিলিট করতে চান?")) {
+        await deleteDoc(doc(db, "posts", id));
+        loadPosts();
+      }
+    };
+
+    async function loadPosts() {
+      const container = document.getElementById("postsContainer");
+      try {
+        const q = query(collection(db, "posts"), orderBy("createdAt", "desc"));
+        const snap = await getDocs(q);
+        container.innerHTML = "";
+        if (snap.empty) {
+          container.innerHTML = "<p style='text-align:center; color:#777;'>এখনো কোনো পোস্ট নেই।</p>";
+          return;
+        }
+        snap.forEach(d => {
+          const data = d.data();
+          let mediaHtml = "";
+          if (data.mediaUrl) {
+            mediaHtml = data.mediaType === "video" ? `<video src="${data.mediaUrl}" controls></video>` : `<img src="${data.mediaUrl}">`;
+          }
+          const delBtn = isAdmin ? `<button class="del-btn" onclick="deletePost('${d.id}')">ডিলিট করুন</button>` : "";
+          container.innerHTML += `<div class="post"><p>${data.text || ""}</p>${mediaHtml}${delBtn}</div>`;
+        });
+      } catch (e) {
+        container.innerHTML = "<p style='color:red;'>ডাটা লোড করতে সমস্যা হচ্ছে।</p>";
+      }
+    }
+  </script>
+</body>
+</html>
